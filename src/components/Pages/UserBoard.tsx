@@ -68,7 +68,7 @@ const UserBoard: React.FC = () => {
             setNewTodoTitle('');
             setFormMessage(`Tâche ajoutée avec succès! (ID simulé: ${newTodo.id})`);
 
-        } catch (error) {
+        } catch {
             setFormMessage("Échec de l'ajout de la tâche.");
         } finally {
             setIsSubmitting(false);
@@ -117,7 +117,7 @@ const UserBoard: React.FC = () => {
                 </div>
 
                 {/* Tableau Kanban */}
-                <KanbanBoard initialTodos={todos} />
+                <KanbanBoard todos={todos} onTodosChange={setTodos} />
             </div>
         </>
     );

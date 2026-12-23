@@ -6,12 +6,11 @@ import { updateTodoStatus } from '../../api/api';
 import type { Todo } from '../../types'; 
 
 interface KanbanBoardProps {
-    initialTodos: Todo[];
+    todos: Todo[];
+    onTodosChange: (todos: Todo[]) => void;
 }
 
-const KanbanBoard: React.FC<KanbanBoardProps> = ({ initialTodos }) => {
-    // Utilisation du Hook d'état avec le type Todo[]
-    const [todos, setTodos] = useState<Todo[]>(initialTodos);
+const KanbanBoard: React.FC<KanbanBoardProps> = ({ todos, onTodosChange }) => {
     const [draggedId, setDraggedId] = useState<number | null>(null);
 
     const handleDragStart = (e: DragEvent<HTMLDivElement>, todoId: number): void => {
@@ -31,8 +30,8 @@ const KanbanBoard: React.FC<KanbanBoardProps> = ({ initialTodos }) => {
         const isCompleted: boolean = targetColumnId === 'completed-todos';
 
         // 1. Mise à jour Optimiste de l'état
-        setTodos(prevTodos => 
-            prevTodos.map(todo =>
+        onTodosChange(
+            todos.map(todo =>
                 todo.id === parsedTodoId ? { ...todo, completed: isCompleted } : todo
             )
         );
@@ -43,11 +42,7 @@ const KanbanBoard: React.FC<KanbanBoardProps> = ({ initialTodos }) => {
         } catch (error) {
             console.error("Erreur API : Le statut n'a pas été enregistré.", error);
             // Annuler le changement d'état si l'API échoue
-            setTodos(prevTodos => 
-                prevTodos.map(todo =>
-                    todo.id === parsedTodoId ? { ...todo, completed: !isCompleted } : todo
-                )
-            );
+            onTodosChange(todos);
         }
         setDraggedId(null);
     };
